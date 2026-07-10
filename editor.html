@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Almanac — Site editor</title>
+<link rel="icon" type="image/png" href="assets/logo-mark.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+<style>
+:root{--tbh:56px}
+*{box-sizing:border-box}
+body{margin:0;padding-top:var(--tbh)}
+#etoolbar{position:fixed;top:0;left:0;right:0;height:var(--tbh);z-index:99999;background:#0E1F2E;color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;font-family:'Montserrat',sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+#etoolbar .eb{font-weight:800;font-size:15px;display:flex;align-items:center;gap:9px;letter-spacing:-.01em}
+#etoolbar .eb img{height:26px;background:#fff;border-radius:6px;padding:3px}
+#etoolbar .eb small{font-weight:600;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8FD3D6;font-family:'Raleway',sans-serif}
+#etoolbar .sp{flex:1}
+.etb{font-family:'Montserrat',sans-serif;font-weight:600;font-size:13px;padding:8px 14px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;cursor:pointer;transition:.15s;white-space:nowrap}
+.etb:hover{background:rgba(255,255,255,.12)}
+.etb.primary{background:#0C81E4;border-color:#0C81E4}
+.etb.primary:hover{background:#0A6BC0}
+.etb.on{background:#11C4D4;border-color:#11C4D4;color:#08283f}
+#canvas header{top:var(--tbh)!important}
+#canvas .reveal{opacity:1!important;transform:none!important}
+/* editing affordances */
+body.editing #canvas [contenteditable]:hover{outline:1px dashed #11C4D4;outline-offset:3px;cursor:text}
+body.editing #canvas [contenteditable]:focus{outline:2px solid #0C81E4;outline-offset:3px;background:rgba(12,129,228,.05);border-radius:2px}
+body.editing #canvas img{cursor:pointer;transition:outline .1s}
+body.editing #canvas img:hover{outline:3px solid #0C81E4;outline-offset:-3px}
+body.editing .pack,body.editing .tslide{position:relative}
+.ed-ctrl{position:absolute;top:10px;right:10px;z-index:30;display:flex;gap:6px}
+.ed-ctrl button{width:32px;height:32px;border-radius:7px;border:0;background:rgba(14,31,46,.92);color:#fff;cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.ed-ctrl button:hover{background:#0C81E4}
+.ed-ctrl button.del:hover{background:#e5484d}
+.ed-add{display:none!important}
+body.editing button.ed-add{display:inline-flex!important;align-items:center;gap:8px;margin:26px auto 0}
+#ehint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99998;background:#0E1F2E;color:#fff;font-family:'Raleway',sans-serif;font-size:13px;padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none;gap:8px;align-items:center}
+body.editing #ehint{display:flex}
+#ehint b{color:#8FD3D6;font-weight:600}
+/* panel */
+#eoverlay{position:fixed;inset:0;background:rgba(8,20,32,.4);z-index:100000;display:none}
+#eoverlay.show{display:block}
+#epanel{position:fixed;top:0;right:0;bottom:0;width:330px;max-width:90vw;z-index:100001;background:#fff;box-shadow:-14px 0 44px rgba(0,0,0,.18);transform:translateX(102%);transition:transform .28s cubic-bezier(.4,0,.2,1);overflow-y:auto;font-family:'Raleway',sans-serif;padding:24px 22px}
+#epanel.open{transform:none}
+#epanel h3{font-family:'Montserrat',sans-serif;font-size:16px;margin:0 0 3px;color:#152A3E}
+#epanel .pm{color:#5C6675;font-size:12.5px;margin-bottom:18px}
+#epanel .pclose{position:absolute;top:16px;right:18px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:#5C6675}
+.crow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eef0ee}
+.crow label{font-size:13px;font-weight:600;font-family:'Montserrat',sans-serif;color:#25333F}
+.crow input[type=color]{width:46px;height:30px;border:1px solid #ddd;border-radius:6px;background:none;cursor:pointer;padding:2px}
+.psec{margin-top:22px}
+.psec h4{font-family:'Montserrat',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5C6675;margin:0 0 10px}
+.filebtn{display:block;width:100%;font-size:13px;font-weight:600;font-family:'Montserrat',sans-serif;padding:11px;border:1.5px dashed #b9c4cf;border-radius:8px;text-align:center;cursor:pointer;color:#0C4E8C;background:#F7FAFD}
+.filebtn:hover{border-color:#0C81E4;background:#EEF6FE}
+.ptips{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:#5C6675;line-height:1.7}
+.pbtn{width:100%;font-family:'Montserrat',sans-serif;font-weight:600;font-size:13px;padding:10px;border-radius:8px;border:1px solid #E4E7E4;background:#fff;color:#152A3E;cursor:pointer;margin-top:8px}
+.pbtn:hover{border-color:#0C4E8C}
+.pbtn.danger{color:#c0343a;border-color:#f0c9cb}
+.pbtn.danger:hover{background:#fdeced}
+#etoast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(10px);z-index:100002;background:#0C81E4;color:#fff;font-family:'Montserrat',sans-serif;font-weight:600;font-size:13px;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s}
+#etoast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:600px){#etoolbar .eb small{display:none}.etb{padding:8px 10px}}
+</style>
+</head>
+<body>
+
+<div id="etoolbar">
+  <span class="eb"><img src="assets/logo-mark.png" alt="" /> Almanac <small>Site&nbsp;editor</small></span>
+  <span class="sp"></span>
+  <button class="etb on" id="editToggle">Edit mode</button>
+  <button class="etb" id="themeBtn">Theme</button>
+  <button class="etb" id="saveBtn">Save</button>
+  <button class="etb primary" id="exportBtn">Export HTML</button>
+  <button class="etb" id="resetBtn">Reset</button>
+</div>
+<div id="eoverlay"></div>
+<aside id="epanel">
+  <button class="pclose" id="panelClose" aria-label="Close">&times;</button>
+  <h3>Theme colours</h3>
+  <p class="pm">Recolour the whole site live. Changes are included when you export.</p>
+  <div class="crow"><label>Deep blue</label><input type="color" data-var="--navy" value="#0C4E8C"></div>
+  <div class="crow"><label>Accent blue</label><input type="color" data-var="--gold" value="#0C81E4"></div>
+  <div class="crow"><label>Teal</label><input type="color" data-var="--teal" value="#11C4D4"></div>
+  <div class="crow"><label>Mint</label><input type="color" data-var="--mint" value="#4FE7AF"></div>
+  <div class="crow"><label>Light tint</label><input type="color" data-var="--cream" value="#EDF2F6"></div>
+  <div class="crow"><label>Page background</label><input type="color" data-var="--paper" value="#F7F8F6"></div>
+  <div class="crow"><label>Body text</label><input type="color" data-var="--text" value="#2C3742"></div>
+  <div class="psec">
+    <h4>CTA background image</h4>
+    <label class="filebtn" for="ctaBgInput">Upload a new CTA background</label>
+    <input type="file" id="ctaBgInput" accept="image/*" hidden>
+  </div>
+  <div class="psec">
+    <h4>What you can edit</h4>
+    <ul class="ptips">
+      <li>Click any text to edit it in place</li>
+      <li>Click any image (hero, cards, headshots, logo) to replace it</li>
+      <li>Hover a policy pack or testimonial to duplicate or delete it</li>
+      <li>Use &ldquo;Add&rdquo; buttons to create new packs / testimonials</li>
+    </ul>
+  </div>
+  <div class="psec">
+    <button class="pbtn" id="revertTheme">Reset colours to default</button>
+    <button class="pbtn danger" id="resetBtn2">Discard all edits</button>
+  </div>
+</aside>
+<input type="file" id="imgInput" accept="image/*" hidden>
+<div id="ehint"><b>Editing.</b> Click text to edit &middot; click an image to replace &middot; hover cards for controls</div>
+<div id="etoast"></div>
+
+<main id="canvas">
+<!-- top bar -->
+<div class="topbar"><div class="wrap">
+  <div class="tb-left">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5c0 8 7 15 15 15l0-3-4-2-2 2a13 13 0 0 1-6-6l2-2-2-4z"/></svg> +44 300 123 4567</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg> hello@almanac.example</span>
+  </div>
+  <div class="tb-right">Mapped to Charity Commission guidance · UK GDPR · SORP</div>
+</div></div>
+
+<!-- header -->
+<header><div class="wrap nav">
+  <a class="brand" href="index.html"><img class="mk" src="assets/logo-mark.png" alt="" /> Almanac</a>
+  <nav class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="library.html">Policy library</a>
+    <a href="services.html">Services</a>
+    <a href="about.html">About</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <div class="nav-right">
+    <a class="btn btn-gold" href="contact.html">Book a demo</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div>
+<nav class="mnav" id="mnav">
+  <a href="index.html">Home</a><a href="library.html">Policy library</a><a href="services.html">Services</a><a href="about.html">About</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a>
+  <a class="btn btn-gold" href="contact.html">Book a demo</a>
+</nav>
+</header>
+
+<!-- hero -->
+<section class="hero">
+  <div class="hbg"><img src="assets/img/volunteers.jpg" alt="Charity volunteers celebrating together" /></div>
+  <div class="wrap"><div class="hero-inner">
+    <span class="eyebrow on-dark">Compliance for UK charities</span>
+    <h1>Regulatory policies your charity can <em>rely on</em>.</h1>
+    <p class="lead">A complete, maintained library of policies, procedures and guidance — governance, finance, people, safeguarding, data and fundraising — mapped to Charity Commission guidance and kept current with the law.</p>
+    <div class="hero-cta">
+      <a class="btn btn-gold" href="contact.html">Book a demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost-light" href="library.html">Browse the library</a>
+    </div>
+    <div class="hero-reg"><b>Aligned to:</b><span>Charity Commission (E&amp;W)</span>·<span>OSCR &amp; CCNI</span>·<span>ICO</span>·<span>Fundraising Regulator</span>·<span>HMRC</span></div>
+  </div></div>
+</section>
+
+<!-- stats -->
+<div class="stats"><div class="wrap">
+  <div class="stat"><div class="n">180<span>+</span></div><div class="l">Ready-to-adopt documents</div></div>
+  <div class="stat"><div class="n">300<span>+</span></div><div class="l">Charities supported</div></div>
+  <div class="stat"><div class="n">6</div><div class="l">Compliance areas covered</div></div>
+  <div class="stat"><div class="n">48<span>hr</span></div><div class="l">Turnaround on legal updates</div></div>
+</div></div>
+
+<!-- what we provide -->
+<section>
+  <div class="wrap">
+    <div class="shead reveal">
+      <span class="eyebrow">What we provide</span>
+      <h2>Three things every compliant charity keeps to hand</h2>
+      <p>Not just templates — a maintained system of policy, process and plain-English guidance your trustees, staff and volunteers can actually follow.</p>
+    </div>
+    <div class="svc-grid">
+      <div class="svc reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></div><h3>Policies</h3><p>Board-ready documents written to meet Charity Commission expectations and current UK law — editable to your charity's name, structure and thresholds.</p></div>
+      <div class="svc reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h16M4 18h10"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><h3>Procedures</h3><p>Step-by-step processes that turn each policy into day-to-day practice — approvals, forms, registers and checklists your team can pick up and use.</p></div>
+      <div class="svc reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></div><h3>Guidance</h3><p>Plain-English notes explaining the "why" behind each requirement, so trustees can make decisions with confidence and evidence good governance.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- policy library preview -->
+<section class="bg-surface">
+  <div class="wrap">
+    <div class="shead reveal">
+      <span class="eyebrow">Policy library</span>
+      <h2>Everything your charity needs, catalogued by area</h2>
+      <p>Six packs across every area of your charity — each document mapped to the guidance it satisfies, so the annual return answers itself.</p>
+    </div>
+    <div class="lib-grid">
+      <article class="pack reveal"><div class="thumb"><img src="assets/img/boardroom.jpg" alt="Trustees in a board meeting" /><span class="code">GOV · CC3 · CC29</span></div><div class="pbody"><h3>Governance &amp; trustees</h3><p>Board operating procedures, trustee code of conduct, conflicts of interest (policy and register) and serious incident reporting.</p><div class="pfoot"><span class="docs"><b>14</b> documents</span><span class="view">View pack <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div></div></article>
+      <article class="pack reveal"><div class="thumb"><img src="assets/img/finance.jpg" alt="UK banknotes with a calculator and magnifier" /><span class="code">FIN · CC19 · SORP</span></div><div class="pbody"><h3>Financial controls &amp; reserves</h3><p>Authorisation levels, segregation of duties, expenses and a reserves policy written to CC19 and the Charities SORP.</p><div class="pfoot"><span class="docs"><b>12</b> documents</span><span class="view">View pack <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div></div></article>
+      <article class="pack reveal"><div class="thumb"><img src="assets/img/volunteers.jpg" alt="Charity volunteers" /><span class="code">HR · ACAS · EQ2010</span></div><div class="pbody"><h3>HR &amp; people</h3><p>Contracts, staff handbook, disciplinary and grievance (ACAS), equality &amp; diversity (Equality Act 2010) and a volunteer policy.</p><div class="pfoot"><span class="docs"><b>16</b> documents</span><span class="view">View pack <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div></div></article>
+      <article class="pack reveal"><div class="thumb"><img src="assets/img/safeguarding.jpg" alt="Paper figures protected by hands" /><span class="code">SAF · SAFEGUARDING</span></div><div class="pbody"><h3>Safeguarding</h3><p>Safeguarding children and adults at risk, DBS checks, the designated lead's role and clear reporting routes.</p><div class="pfoot"><span class="docs"><b>11</b> documents</span><span class="view">View pack <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div></div></article>
+      <article class="pack reveal"><div class="thumb"><img src="assets/img/gdpr.jpg" alt="A padlock beside the letters GDPR" /><span class="code">DAT · UK GDPR · ICO</span></div><div class="pbody"><h3>Data protection (UK GDPR)</h3><p>Privacy notices, lawful basis, a retention schedule, subject access and a breach response plan under the DPA 2018.</p><div class="pfoot"><span class="docs"><b>9</b> documents</span><span class="view">View pack <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div></div></article>
+      <article class="pack reveal"><div class="thumb"><img src="assets/img/risk.jpg" alt="Hands steadying a tower of wooden blocks" /><span class="code">FND · CC20 · CC26</span></div><div class="pbody"><h3>Fundraising &amp; risk</h3><p>Ethical fundraising to the Code of Fundraising Practice, acceptance &amp; refusal of donations, a risk register (CC26) and continuity plan.</p><div class="pfoot"><span class="docs"><b>13</b> documents</span><span class="view">View pack <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div></div></article>
+    </div>
+    <div style="text-align:center;margin-top:40px" class="reveal"><a class="btn btn-navy" href="library.html">Explore the full library <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
+<!-- approach (split) -->
+<section>
+  <div class="wrap split reveal">
+    <div class="split-media"><img src="assets/img/boardroom.jpg" alt="A charity board working together" /><div class="badge"><b>Every policy, evidenced</b><span>Each document cites the guidance it satisfies</span></div></div>
+    <div class="split-copy">
+      <span class="eyebrow">Our approach</span>
+      <h2>Written for the sector — not generic templates</h2>
+      <p>Every document is drafted for charities specifically, cross-checked against current UK regulation, and maintained so your compliance never quietly goes out of date.</p>
+      <ul class="checklist">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Mapped to the guidance or law it satisfies</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Revised and version-stamped within 48 hours of a change</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Plain English your volunteers and trustees can follow</li>
+      </ul>
+      <div style="margin-top:28px"><a class="btn btn-navy" href="services.html">How it works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- testimonials -->
+<section id="testimonials" class="testi">
+  <div class="wrap">
+    <div class="shead center"><span class="eyebrow on-dark center">Testimonials</span><h2>Trusted by charities across the UK</h2></div>
+    <div class="tcard" id="tcard">
+      <div class="tslide active">
+        <div class="tphoto2"><img src="assets/img/rachel.jpg" alt="Rachel Adeyemi" /></div>
+        <div class="tbody2">
+          <div class="tqmark">&ldquo;</div>
+          <p class="tq2">We went from a folder of half-finished policies to a complete, board-approved set in a fortnight. When the fundraising rules changed, the updated documents simply arrived.</p>
+          <div class="trate">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div class="tw"><b>Rachel Adeyemi</b><span>Chief Executive, youth charity &middot; Bristol</span></div>
+          <div class="tcounter"><span class="cur">01</span><span class="line"></span><span>04</span></div>
+        </div>
+      </div>
+      <div class="tslide">
+        <div class="tphoto2"><img src="assets/img/tom.jpg" alt="Tom Okafor" /></div>
+        <div class="tbody2">
+          <div class="tqmark">&ldquo;</div>
+          <p class="tq2">Our auditors used to flag missing procedures every year. With Almanac, every policy cites the guidance it meets &mdash; the last annual return took a morning, not a month.</p>
+          <div class="trate">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div class="tw"><b>Tom Okafor</b><span>Treasurer, grant-making trust &middot; Leeds</span></div>
+          <div class="tcounter"><span class="cur">02</span><span class="line"></span><span>04</span></div>
+        </div>
+      </div>
+      <div class="tslide">
+        <div class="tphoto2"><img src="assets/img/rhys.jpg" alt="Rhys Morgan" /></div>
+        <div class="tbody2">
+          <div class="tqmark">&ldquo;</div>
+          <p class="tq2">As a small charity we couldn&rsquo;t justify a compliance officer. This gives us the same rigour &mdash; safeguarding, data protection, reserves &mdash; without the salary.</p>
+          <div class="trate">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div class="tw"><b>Rhys Morgan</b><span>Trustee, community health charity &middot; Cardiff</span></div>
+          <div class="tcounter"><span class="cur">03</span><span class="line"></span><span>04</span></div>
+        </div>
+      </div>
+      <div class="tslide">
+        <div class="tphoto2"><img src="assets/img/iain.jpg" alt="Iain Mackenzie" /></div>
+        <div class="tbody2">
+          <div class="tqmark">&ldquo;</div>
+          <p class="tq2">With trustees across England and Scotland, we needed policies that worked for both OSCR and the Charity Commission. Almanac handled it without us having to think about it.</p>
+          <div class="trate">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div class="tw"><b>Iain Mackenzie</b><span>Chair of trustees, community fund &middot; Glasgow</span></div>
+          <div class="tcounter"><span class="cur">04</span><span class="line"></span><span>04</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="arrows">
+      <button class="prev" id="prev" aria-label="Previous testimonial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="next" id="next" aria-label="Next testimonial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- book a demo -->
+<section id="demo" class="bg-surface">
+  <div class="wrap demo-grid">
+    <div class="reveal">
+      <span class="eyebrow">Book a demo</span>
+      <h2>See the policy library in action</h2>
+      <p>Tell us a little about your charity and we'll walk you through the packs, run a quick compliance gap check, and answer your questions — no pressure.</p>
+      <ul class="checklist">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>A guided tour of all six policy packs</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>A free compliance gap review for your charity</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Pricing tailored to your income band</li>
+      </ul>
+    </div>
+    <div class="form-card reveal">
+      <form id="demoForm" novalidate>
+        <h3>Request your demo</h3>
+        <p class="fsub">We'll be in touch within one working day.</p>
+        <div class="form-row">
+          <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required placeholder="Jane Trustee" /></div>
+          <div class="field"><label for="charity">Charity name</label><input id="charity" name="charity" type="text" required placeholder="Your charity" /></div>
+        </div>
+        <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@charity.org.uk" /></div>
+        <div class="form-row">
+          <div class="field"><label for="income">Annual income</label>
+            <select id="income" name="income" required>
+              <option value="" disabled selected>Select a band</option>
+              <option>Under £25,000</option><option>£25,000 – £100,000</option><option>£100,000 – £500,000</option><option>£500,000 – £1m</option><option>Over £1m</option>
+            </select>
+          </div>
+          <div class="field"><label for="role">Your role</label>
+            <select id="role" name="role">
+              <option value="" disabled selected>Select</option>
+              <option>Trustee / Chair</option><option>CEO / Director</option><option>Finance / Treasurer</option><option>Operations / Admin</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="msg">Anything specific? (optional)</label><textarea id="msg" name="msg" placeholder="e.g. we need safeguarding and reserves sorted before our AGM"></textarea></div>
+        <button class="btn btn-gold" type="submit">Book my demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="form-note">By requesting a demo you agree to be contacted about Almanac. No spam, ever.</p>
+      </form>
+      <div class="form-success" id="formSuccess">
+        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <h3>Request received</h3>
+        <p id="successMsg">Thanks — we've got your details and we'll be in touch within one working day.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- cta -->
+<section class="cta">
+  <div class="wrap">
+    <span class="eyebrow on-dark center">Get started today</span>
+    <h2>Know your charity is compliant</h2>
+    <p>Book a demo of the full library, or request a free compliance gap review and we'll show you exactly where you stand.</p>
+    <div class="hero-cta"><a class="btn btn-gold" href="contact.html">Book a demo</a><a class="btn btn-ghost-light" href="pricing.html">See pricing</a></div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer><div class="wrap">
+  <div class="foot-news">
+    <div><div class="brand" style="color:#fff"><img class="mk" src="assets/logo-mark.png" alt="" /> Almanac</div><p>Regulatory updates for UK charities — straight to your inbox when the guidance changes.</p></div>
+    <form class="news-form" id="newsForm"><input type="email" id="newsEmail" placeholder="you@charity.org.uk" aria-label="Email address" required /><button class="btn btn-gold" type="submit">Subscribe</button><span class="news-ok" id="newsOk" hidden>Subscribed ✓</span></form>
+  </div>
+  <div class="foot-cols">
+    <div class="foot-brand foot-col"><h4>Almanac</h4><p>Regulatory policies, procedures and guidance for UK charities — maintained so your compliance stays current.</p><div class="socials"><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4z"/></svg></a><a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 3h3l-7 8 8 10h-6.5l-5-6.2L4 21H1l7.5-8.6L1 3h6.6l4.5 5.7zM16.8 19h1.6L7.3 4.8H5.6z"/></svg></a></div></div>
+    <div class="foot-col"><h4>Library</h4><a href="library.html">Governance</a><a href="library.html">Finance &amp; reserves</a><a href="library.html">HR &amp; people</a><a href="library.html">Safeguarding</a><a href="library.html">Data protection</a></div>
+    <div class="foot-col"><h4>Company</h4><a href="services.html">Services</a><a href="about.html">About</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a></div>
+    <div class="foot-col"><h4>Contact</h4><a href="mailto:hello@almanac.example">hello@almanac.example</a><a href="tel:+443001234567">+44 300 123 4567</a><a href="contact.html">Book a demo</a></div>
+  </div>
+  <div class="foot-bot"><span>© 2026 Almanac. All rights reserved.</span><span>Almanac supplies policy documents and guidance and does not provide legal advice.</span></div>
+</div></footer>
+</main>
+<script>
+(function(){
+  var DEFAULT_THEME={'--navy':'#0C4E8C','--gold':'#0C81E4','--teal':'#11C4D4','--mint':'#4FE7AF','--cream':'#EDF2F6','--paper':'#F7F8F6','--text':'#2C3742'};
+  var body=document.body, canvas=document.getElementById('canvas');
+  var editing=true;
+  var EDIT_SEL='h1,h2,h3,h4,p,li,.eyebrow,.stat .n,.stat .l,.code,.docs,.view,.tw b,.tw span,.tcounter,.trate,.pn,.price,.fsub,.form-note,.nav-links a,.foot-col a,.brand,.crumb,.hero-reg,.docs b';
+  var theme={}, ctaBgData=null, targetImg=null, saveTimer=null;
+
+  function setEditable(on){
+    canvas.querySelectorAll(EDIT_SEL).forEach(function(el){
+      if(on) el.setAttribute('contenteditable','true'); else el.removeAttribute('contenteditable');
+    });
+  }
+  function scheduleSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(save,500); }
+
+  /* image replace */
+  var imgInput=document.getElementById('imgInput');
+  canvas.addEventListener('click',function(e){
+    var a=e.target.closest('a'); if(a){ e.preventDefault(); }
+    if(!editing) return;
+    var img=e.target.closest('img');
+    if(img){ e.preventDefault(); targetImg=img; imgInput.value=''; imgInput.click(); }
+  });
+  imgInput.addEventListener('change',function(){
+    var f=imgInput.files[0]; if(!f||!targetImg) return;
+    var r=new FileReader(); r.onload=function(){ targetImg.src=r.result; save(); toast('Image replaced'); }; r.readAsDataURL(f);
+  });
+
+  /* item controls */
+  function ctrl(node,type){
+    var d=document.createElement('div'); d.className='ed-ctrl';
+    d.innerHTML='<button class="dup" title="Duplicate">&#10697;</button><button class="del" title="Delete">&times;</button>';
+    d.querySelector('.dup').onclick=function(ev){ ev.stopPropagation(); dup(node,type); };
+    d.querySelector('.del').onclick=function(ev){ ev.stopPropagation(); del(node,type); };
+    return d;
+  }
+  function addControls(){
+    canvas.querySelectorAll('.pack').forEach(function(p){ if(!p.querySelector(':scope > .ed-ctrl')) p.appendChild(ctrl(p,'pack')); });
+    canvas.querySelectorAll('.tslide').forEach(function(t){ if(!t.querySelector(':scope > .ed-ctrl')) t.appendChild(ctrl(t,'tslide')); });
+    var grid=canvas.querySelector('.lib-grid');
+    if(grid && !document.getElementById('addPack')){
+      var b=document.createElement('button'); b.id='addPack'; b.className='btn btn-ghost ed-add'; b.textContent='+  Add policy pack';
+      b.onclick=function(){ var p=grid.querySelectorAll('.pack'); dup(p[p.length-1],'pack'); };
+      grid.parentNode.insertBefore(b, grid.nextSibling);
+    }
+    var arrows=canvas.querySelector('#testimonials .arrows');
+    if(arrows && !document.getElementById('addTesti')){
+      var b2=document.createElement('button'); b2.id='addTesti'; b2.className='btn btn-ghost-light ed-add'; b2.textContent='+  Add testimonial';
+      arrows.parentNode.insertBefore(b2, arrows.nextSibling);
+    }
+    var b3=document.getElementById('addTesti'); if(b3) b3.onclick=function(){ var s=canvas.querySelectorAll('.tslide'); dup(s[s.length-1],'tslide'); };
+  }
+  function removeControls(){ canvas.querySelectorAll('.ed-ctrl,.ed-add').forEach(function(e){e.remove();}); }
+  function dup(node,type){
+    var c=node.cloneNode(true);
+    c.querySelectorAll('.ed-ctrl').forEach(function(e){e.remove();});
+    if(type==='tslide') c.classList.remove('active');
+    node.parentNode.insertBefore(c,node.nextSibling);
+    if(editing){ c.querySelectorAll(EDIT_SEL).forEach(function(el){el.setAttribute('contenteditable','true');}); c.appendChild(ctrl(c,type)); }
+    if(type==='tslide') renumber();
+    save(); toast(type==='pack'?'Pack duplicated':'Testimonial duplicated');
+  }
+  function del(node,type){
+    var sel=type==='pack'?'.pack':'.tslide';
+    if(canvas.querySelectorAll(sel).length<=1){ toast('Keep at least one'); return; }
+    var wasActive=node.classList.contains('active'); node.remove();
+    if(type==='tslide'){ if(wasActive){ var f=canvas.querySelector('.tslide'); if(f) f.classList.add('active'); } renumber(); ci=0; }
+    save();
+  }
+  function renumber(){
+    var s=canvas.querySelectorAll('.tslide'); var tot=('0'+s.length).slice(-2);
+    s.forEach(function(sl,i){ var c=sl.querySelector('.tcounter'); if(c){ c.innerHTML='<span class="cur">'+('0'+(i+1)).slice(-2)+'</span><span class="line"></span><span>'+tot+'</span>'; } });
+  }
+
+  /* carousel */
+  var ci=0;
+  function slides(){ return [].slice.call(canvas.querySelectorAll('.tslide')); }
+  function show(n){ var s=slides(); if(!s.length) return; if(s[ci]) s[ci].classList.remove('active'); ci=(n+s.length)%s.length; s[ci].classList.add('active'); }
+  canvas.addEventListener('click',function(e){
+    if(e.target.closest('#next')) show(ci+1);
+    else if(e.target.closest('#prev')) show(ci-1);
+  });
+  canvas.addEventListener('submit',function(e){ e.preventDefault(); });
+  canvas.addEventListener('input',scheduleSave);
+
+  /* theme */
+  function applyVar(k,v){ document.documentElement.style.setProperty(k,v); }
+  document.querySelectorAll('#epanel input[type=color]').forEach(function(inp){
+    inp.addEventListener('input',function(){ theme[inp.dataset.var]=inp.value; applyVar(inp.dataset.var,inp.value); scheduleSave(); });
+  });
+  document.getElementById('revertTheme').onclick=function(){
+    theme={}; Object.keys(DEFAULT_THEME).forEach(function(k){ document.documentElement.style.removeProperty(k); var i=document.querySelector('#epanel input[data-var="'+k+'"]'); if(i) i.value=DEFAULT_THEME[k]; });
+    save(); toast('Colours reset');
+  };
+  var ctaInput=document.getElementById('ctaBgInput');
+  ctaInput.addEventListener('change',function(){
+    var f=ctaInput.files[0]; if(!f) return;
+    var r=new FileReader(); r.onload=function(){ ctaBgData=r.result; var cta=canvas.querySelector('.cta'); if(cta){ cta.style.backgroundImage='url('+ctaBgData+')'; cta.style.backgroundSize='cover'; cta.style.backgroundPosition='center'; } save(); toast('CTA background set'); }; r.readAsDataURL(f);
+  });
+
+  /* save / load */
+  function cleanHTML(){
+    var c=canvas.cloneNode(true);
+    c.querySelectorAll('.ed-ctrl,.ed-add').forEach(function(e){e.remove();});
+    c.querySelectorAll('[contenteditable]').forEach(function(e){e.removeAttribute('contenteditable');});
+    return c.innerHTML;
+  }
+  function save(){ try{ localStorage.setItem('almanacEditorV1', JSON.stringify({html:cleanHTML(),theme:theme,cta:ctaBgData})); }catch(e){} }
+  function load(){
+    var raw; try{ raw=localStorage.getItem('almanacEditorV1'); }catch(e){}
+    if(!raw) return;
+    try{
+      var d=JSON.parse(raw);
+      if(d.html) canvas.innerHTML=d.html;
+      if(d.theme){ theme=d.theme; Object.keys(theme).forEach(function(k){ applyVar(k,theme[k]); var i=document.querySelector('#epanel input[data-var="'+k+'"]'); if(i) i.value=theme[k]; }); }
+      if(d.cta){ ctaBgData=d.cta; var cta=canvas.querySelector('.cta'); if(cta){ cta.style.backgroundImage='url('+d.cta+')'; cta.style.backgroundSize='cover'; cta.style.backgroundPosition='center'; } }
+    }catch(e){}
+    ci=0;
+  }
+
+  /* export */
+  function exportHTML(){
+    var content=cleanHTML();
+    var extra='';
+    var tk=Object.keys(theme);
+    if(tk.length) extra+='\n<style>:root{'+tk.map(function(k){return k+':'+theme[k];}).join(';')+'}</style>';
+    if(ctaBgData) extra+='\n<style>.cta{background-image:url('+ctaBgData+')!important;background-size:cover;background-position:center}</style>';
+    var carousel='<script>(function(){var s=[].slice.call(document.querySelectorAll(".tslide"));if(!s.length)return;var i=0;function show(n){s[i].classList.remove("active");i=(n+s.length)%s.length;s[i].classList.add("active");}var nx=document.getElementById("next"),pv=document.getElementById("prev");if(nx)nx.addEventListener("click",function(){show(i+1);});if(pv)pv.addEventListener("click",function(){show(i-1);});var a=setInterval(function(){show(i+1);},7000);var c=document.getElementById("tcard");if(c)c.addEventListener("pointerdown",function(){clearInterval(a);});})();<\/script>';
+    var doc='<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>Almanac \u2014 Regulatory policies, procedures & guidance for UK charities</title>\n<link rel="icon" type="image/png" href="assets/logo-mark.png" />\n<link rel="preconnect" href="https://fonts.googleapis.com" />\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet" />\n<link rel="stylesheet" href="assets/styles.css" />'+extra+'\n</head>\n<body>\n'+content+'\n<script src="assets/app.js"><\/script>\n'+carousel+'\n</body>\n</html>';
+    var blob=new Blob([doc],{type:'text/html'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='index.html'; document.body.appendChild(a); a.click(); a.remove();
+    toast('index.html exported');
+  }
+
+  /* toolbar */
+  function setEdit(on){
+    editing=on; body.classList.toggle('editing',on);
+    var t=document.getElementById('editToggle'); t.classList.toggle('on',on); t.textContent=on?'Editing \u2713':'Edit mode';
+    if(on){ setEditable(true); addControls(); } else { setEditable(false); removeControls(); save(); }
+  }
+  document.getElementById('editToggle').onclick=function(){ setEdit(!editing); };
+  document.getElementById('exportBtn').onclick=exportHTML;
+  document.getElementById('saveBtn').onclick=function(){ save(); toast('Saved'); };
+  function doReset(){ if(confirm('Discard all edits and reset to the original page?')){ try{localStorage.removeItem('almanacEditorV1');}catch(e){}; location.reload(); } }
+  document.getElementById('resetBtn').onclick=doReset;
+  var r2=document.getElementById('resetBtn2'); if(r2) r2.onclick=doReset;
+
+  function openPanel(){ document.getElementById('epanel').classList.add('open'); document.getElementById('eoverlay').classList.add('show'); }
+  function closePanel(){ document.getElementById('epanel').classList.remove('open'); document.getElementById('eoverlay').classList.remove('show'); }
+  document.getElementById('themeBtn').onclick=openPanel;
+  document.getElementById('panelClose').onclick=closePanel;
+  document.getElementById('eoverlay').onclick=closePanel;
+
+  var tt=null;
+  function toast(m){ var t=document.getElementById('etoast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},1500); }
+
+  /* init */
+  load();
+  setEdit(true);
+})();
+</script>
+</body>
+</html>

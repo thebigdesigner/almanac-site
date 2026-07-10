@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pricing — Almanac</title>
+<meta name="description" content="Simple annual pricing for UK charities. Essentials, Complete and Managed plans — including updates for as long as you subscribe." />
+<link rel="icon" type="image/png" href="assets/logo-mark.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+<style>
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:32px 30px;display:flex;flex-direction:column}
+  .plan.feature{border-color:var(--gold);box-shadow:var(--shadow);position:relative}
+  .plan.feature::after{content:"Most chosen";position:absolute;top:22px;right:26px;font-family:var(--display);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--gold);padding:4px 10px;border-radius:999px}
+  .plan .pn{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .plan .price{font-family:var(--display);font-weight:700;font-size:46px;color:var(--navy);margin:16px 0 4px;line-height:1}
+  .plan .price small{font-size:16px;color:var(--muted);font-weight:500}
+  .plan .pd{font-size:14.5px;color:var(--muted);margin-bottom:22px;min-height:44px}
+  .plan ul{list-style:none;padding:0;margin:0 0 26px;flex:1}
+  .plan li{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .plan li svg{width:17px;height:17px;color:var(--gold);flex:none;margin-top:3px}
+  .plan .btn{width:100%;justify-content:center}
+  @media(max-width:940px){.plans{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <div class="tb-left">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5c0 8 7 15 15 15l0-3-4-2-2 2a13 13 0 0 1-6-6l2-2-2-4z"/></svg> +44 300 123 4567</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg> hello@almanac.example</span>
+  </div>
+  <div class="tb-right">Mapped to Charity Commission guidance · UK GDPR · SORP</div>
+</div></div>
+
+<header><div class="wrap nav">
+  <a class="brand" href="index.html"><img class="mk" src="assets/logo-mark.png" alt="" /> Almanac</a>
+  <nav class="nav-links"><a href="index.html">Home</a><a href="library.html">Policy library</a><a href="services.html">Services</a><a href="about.html">About</a><a href="pricing.html" class="active">Pricing</a><a href="contact.html">Contact</a></nav>
+  <div class="nav-right"><a class="btn btn-gold" href="contact.html">Book a demo</a><button class="menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div>
+<nav class="mnav" id="mnav"><a href="index.html">Home</a><a href="library.html">Policy library</a><a href="services.html">Services</a><a href="about.html">About</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a><a class="btn btn-gold" href="contact.html">Book a demo</a></nav>
+</header>
+
+<section class="phero">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html">Home</a><span class="sep">/</span>Pricing</div>
+    <h1>Straightforward plans for every size of charity</h1>
+    <p>Annual access, including updates for as long as you subscribe. Registered charities only.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="plans">
+      <div class="plan reveal">
+        <div class="pn">Essentials</div>
+        <div class="price">£290<small>/year</small></div>
+        <p class="pd">For small charities and community groups getting the basics right.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Governance &amp; data protection packs</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Editable documents &amp; templates</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Legislation updates included</li>
+        </ul>
+        <a class="btn btn-ghost" href="contact.html">Choose Essentials</a>
+      </div>
+      <div class="plan feature reveal">
+        <div class="pn">Complete</div>
+        <div class="price">£690<small>/year</small></div>
+        <p class="pd">The full library across all six areas — our most popular plan.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>All 180+ documents, every area</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Compliance gap review</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Priority updates &amp; email support</li>
+        </ul>
+        <a class="btn btn-gold" href="contact.html">Choose Complete</a>
+      </div>
+      <div class="plan reveal">
+        <div class="pn">Managed</div>
+        <div class="price">Bespoke</div>
+        <p class="pd">For larger charities wanting hands-on tailoring and review.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Everything in Complete</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Documents tailored to your charity</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Annual review with your board</li>
+        </ul>
+        <a class="btn btn-ghost" href="contact.html">Talk to us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-cream">
+  <div class="wrap">
+    <div class="shead center reveal"><span class="eyebrow center">Questions</span><h2>Pricing, answered</h2></div>
+    <div class="faq">
+      <div class="q reveal"><button aria-expanded="false">Is this a one-off cost or a subscription?<span class="pm"></span></button><div class="a"><p>It's an annual subscription. That's what lets us keep your documents current — when the law or guidance changes, the affected policies are revised and re-stamped for as long as you subscribe.</p></div></div>
+      <div class="q reveal"><button aria-expanded="false">Do you offer a discount for very small charities?<span class="pm"></span></button><div class="a"><p>Yes. The Essentials plan is designed for small community groups, and we consider the size and income of your charity when quoting. Get in touch and we'll find the right fit.</p></div></div>
+      <div class="q reveal"><button aria-expanded="false">Can we upgrade later?<span class="pm"></span></button><div class="a"><p>Any time. Start with Essentials and move up to Complete or Managed as your charity grows — we'll simply pro-rata the difference.</p></div></div>
+      <div class="q reveal"><button aria-expanded="false">Is this legal advice?<span class="pm"></span></button><div class="a"><p>No. Almanac provides policy documents and guidance to help you meet regulatory expectations. For a specific legal question, we'll always recommend you take professional advice — and our documents make it clear where that's wise.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta"><div class="wrap"><span class="eyebrow on-dark center">Get started today</span><h2>Not sure which plan fits?</h2><p>Book a demo and we'll recommend the right plan for your charity's size and activities.</p><div class="hero-cta"><a class="btn btn-gold" href="contact.html">Book a demo</a><a class="btn btn-ghost-light" href="library.html">Browse the library</a></div></div></section>
+
+<footer><div class="wrap">
+  <div class="foot-news">
+    <div><div class="brand" style="color:#fff"><img class="mk" src="assets/logo-mark.png" alt="" /> Almanac</div><p>Regulatory updates for UK charities — straight to your inbox when the guidance changes.</p></div>
+    <form class="news-form" id="newsForm"><input type="email" id="newsEmail" placeholder="you@charity.org.uk" aria-label="Email address" required /><button class="btn btn-gold" type="submit">Subscribe</button><span class="news-ok" id="newsOk" hidden>Subscribed ✓</span></form>
+  </div>
+  <div class="foot-cols">
+    <div class="foot-brand foot-col"><h4>Almanac</h4><p>Regulatory policies, procedures and guidance for UK charities — maintained so your compliance stays current.</p><div class="socials"><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4z"/></svg></a><a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 3h3l-7 8 8 10h-6.5l-5-6.2L4 21H1l7.5-8.6L1 3h6.6l4.5 5.7zM16.8 19h1.6L7.3 4.8H5.6z"/></svg></a></div></div>
+    <div class="foot-col"><h4>Library</h4><a href="library.html">Governance</a><a href="library.html">Finance &amp; reserves</a><a href="library.html">HR &amp; people</a><a href="library.html">Safeguarding</a><a href="library.html">Data protection</a></div>
+    <div class="foot-col"><h4>Company</h4><a href="services.html">Services</a><a href="about.html">About</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a></div>
+    <div class="foot-col"><h4>Contact</h4><a href="mailto:hello@almanac.example">hello@almanac.example</a><a href="tel:+443001234567">+44 300 123 4567</a><a href="contact.html">Book a demo</a></div>
+  </div>
+  <div class="foot-bot"><span>© 2026 Almanac. All rights reserved.</span><span>Almanac supplies policy documents and guidance and does not provide legal advice.</span></div>
+</div></footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
