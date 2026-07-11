@@ -52,3 +52,35 @@ if(nf) nf.addEventListener('submit',function(e){
 // reveal on scroll
 var io=new IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
 document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+// count-up animation for the stats strip (runs once, when scrolled into view)
+(function(){
+  var nums=[].slice.call(document.querySelectorAll('.stat .n[data-count]'));
+  if(!nums.length) return;
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function render(el, val){
+    var suffix = el.getAttribute('data-suffix');
+    el.innerHTML = val + (suffix ? '<span>' + suffix + '</span>' : '');
+  }
+  function run(el){
+    var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+    if (reduce) { render(el, target); return; }
+    var dur = 1400, start = null;
+    function step(ts){
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);           // ease-out cubic
+      render(el, Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  if (!('IntersectionObserver' in window)) { nums.forEach(function(el){ render(el, parseInt(el.getAttribute('data-count'),10)||0); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
+  }, { threshold: 0.5 });
+  nums.forEach(function(el){ io.observe(el); });
+})();

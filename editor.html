@@ -160,10 +160,10 @@ body.editing #ehint{display:flex}
 
 <!-- stats -->
 <div class="stats"><div class="wrap">
-  <div class="stat"><div class="n">180<span>+</span></div><div class="l">Ready-to-adopt documents</div></div>
-  <div class="stat"><div class="n">300<span>+</span></div><div class="l">Charities supported</div></div>
-  <div class="stat"><div class="n">6</div><div class="l">Compliance areas covered</div></div>
-  <div class="stat"><div class="n">48<span>hr</span></div><div class="l">Turnaround on legal updates</div></div>
+  <div class="stat"><div class="n" data-count="75" data-suffix="+">0<span>+</span></div><div class="l">Ready-to-adopt documents</div></div>
+  <div class="stat"><div class="n" data-count="300" data-suffix="+">0<span>+</span></div><div class="l">Charities supported</div></div>
+  <div class="stat"><div class="n" data-count="6">0</div><div class="l">Compliance areas covered</div></div>
+  <div class="stat"><div class="n" data-count="48" data-suffix="hr">0<span>hr</span></div><div class="l">Turnaround on legal updates</div></div>
 </div></div>
 
 <!-- what we provide -->
@@ -502,6 +502,13 @@ body.editing #ehint{display:flex}
 
   var tt=null;
   function toast(m){ var t=document.getElementById('etoast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},1500); }
+
+
+  /* stats: show final values in the editor (no count-up) */
+  canvas.querySelectorAll('.stat .n[data-count]').forEach(function(el){
+    var s=el.getAttribute('data-suffix');
+    el.innerHTML=el.getAttribute('data-count')+(s?'<span>'+s+'</span>':'');
+  });
 
   /* init */
   load();
