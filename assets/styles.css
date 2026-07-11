@@ -286,10 +286,22 @@ footer{background:var(--navy-900);color:rgba(255,255,255,.66);padding:70px 0 28p
   .topbar .tb-left span:nth-child(2){display:none}
 }
 @media(max-width:860px){
-  .tslide{grid-template-columns:1fr}
-  .tphoto2{height:240px}
-  .tbody2{padding:32px 28px 28px}
-  .tcounter{position:static;margin-top:20px;justify-content:flex-start}
+  /* tablet + mobile: circular portrait, centred card — avoids the wide-banner face crop */
+  .tcard{min-height:0;border-radius:18px}
+  .tslide{grid-template-columns:1fr;text-align:center}
+  .tphoto2{width:104px;height:104px;border-radius:50%;margin:34px auto 0;border:3px solid var(--cream);box-shadow:0 12px 28px rgba(8,40,70,.18)}
+  .tphoto2 img{object-position:center 20%}
+  .tbody2{padding:22px 30px 30px;justify-content:flex-start;min-width:0}
+  .tqmark{height:26px;font-size:52px}
+  .tq2{font-size:17.5px;line-height:1.5}
+  .trate{margin-top:14px}
+  .tw{margin-top:14px}
+  .tcounter{position:static;margin-top:18px;justify-content:center}
+}
+@media(max-width:420px){
+  .tphoto2{width:92px;height:92px;margin-top:28px}
+  .tbody2{padding:20px 20px 26px}
+  .tq2{font-size:16.5px}
 }
 @media(prefers-reduced-motion:reduce){
   *{scroll-behavior:auto}
